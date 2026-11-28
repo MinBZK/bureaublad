@@ -9,11 +9,14 @@ const DEBOUNCE_MS = 300;
 
 function SearchBar({ serviceTitles = {} }) {
   const tSearch = useTranslations("Search");
+  const [query, setQuery] = useState("");
   const [options, setOptions] = useState([]);
   const resultsRef = useRef(new Map());
   const timerRef = useRef(null);
+  const requestSeqRef = useRef(0);
 
   const handleSearch = (value) => {
+    setQuery(value);
     if (timerRef.current) clearTimeout(timerRef.current);
 
     const q = value.trim();
@@ -23,8 +26,12 @@ function SearchBar({ serviceTitles = {} }) {
     }
 
     timerRef.current = setTimeout(async () => {
+      const seq = ++requestSeqRef.current;
       try {
         const res = await api.get("/search", { params: { q } });
+        // Ignore responses that arrive after the field was cleared or a
+        // result was selected.
+        if (seq !== requestSeqRef.current) return;
         const results = res?.data?.results ?? [];
         resultsRef.current = new Map(
           results.map((result) => [`${result.service}:${result.id}`, result]),
@@ -47,13 +54,29 @@ function SearchBar({ serviceTitles = {} }) {
           })),
         );
       } catch {
+        if (seq !== requestSeqRef.current) return;
         setOptions([]);
       }
     }, DEBOUNCE_MS);
   };
 
+  const handleChange = (value) => {
+    setQuery(value);
+    if (!value.trim()) {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      requestSeqRef.current += 1;
+      setOptions([]);
+    }
+  };
+
   const handleSelect = (value) => {
     const result = resultsRef.current.get(value);
+    // Reset the field: the option value is an internal service:id key, not
+    // something to show. The result opens in a new tab instead.
+    if (timerRef.current) clearTimeout(timerRef.current);
+    requestSeqRef.current += 1;
+    setQuery("");
+    setOptions([]);
     if (result?.url) {
       window.open(result.url, "_blank", "noopener,noreferrer");
     }
@@ -62,8 +85,10 @@ function SearchBar({ serviceTitles = {} }) {
   return (
     <AutoComplete
       className="rh-search-autocomplete"
+      value={query}
       options={options}
       onSearch={handleSearch}
+      onChange={handleChange}
       onSelect={handleSelect}
     >
       <Input

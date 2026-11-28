@@ -5,6 +5,7 @@ import {
   CheckSquareOutlined,
   CloudOutlined,
   CommentOutlined,
+  ContactsOutlined,
   FileTextOutlined,
   FolderOpenOutlined,
   MailOutlined,
@@ -17,6 +18,7 @@ import {
 const APP_ICONS = {
   calendar: CalendarOutlined,
   conversation: MessageOutlined,
+  contacts: ContactsOutlined,
   docs: FileTextOutlined,
   dictaphone: AudioOutlined,
   drive: CloudOutlined,

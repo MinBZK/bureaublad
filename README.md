@@ -2,8 +2,6 @@
 
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/minbzk/bureaublad/backend-ci.yaml?label=backend)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/minbzk/bureaublad/frontend-ci.yaml?label=frontend)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=MinBZK_bureaublad&metric=coverage)](https://sonarcloud.io/summary/new_code?id=MinBZK_bureaublad)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=MinBZK_bureaublad&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=MinBZK_bureaublad)
 ![GitHub License](https://img.shields.io/github/license/minbzk/bureaublad)
 
 ## Overview
@@ -38,6 +36,7 @@ Bureaublad follows a modern microservices architecture:
 | **Meet**               | [Meet API](https://github.com/suitenumerique/meet)                                                         | Video conferencing               |
 | **Conversations**      | [Conversations API](https://github.com/suitenumerique/conversations)                                       | AI-powered assistance            |
 | **Projects**           | External URL                                                                                               | Project management               |
+| **Contacts**           | Contacts API                                                                                               | Address book                     |
 
 ### Planned Integrations
 

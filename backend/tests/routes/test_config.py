@@ -72,6 +72,21 @@ def test_config_includes_email_when_configured(authenticated_client: TestClient)
     assert email["title"] == "Email"
 
 
+@patch("app.routes.config.settings.CONTACTS_URL", "https://contacts.example.com")
+@patch("app.routes.config.settings.CONTACTS_TITLE", "Contacten")
+def test_config_includes_contacts_when_configured(authenticated_client: TestClient) -> None:
+    """Test contacts app is returned when configured."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+
+    data = response.json()
+    contacts = next((app for app in data["applications"] if app["id"] == "contacts"), None)
+
+    assert contacts is not None
+    assert contacts["url"] == "https://contacts.example.com"
+    assert contacts["title"] == "Contacten"
+
+
 @patch("app.routes.config.settings.DOCS_URL", "https://docs.example.com")
 @patch("app.routes.config.settings.DOCS_BETA", True)
 def test_config_marks_beta_applications(authenticated_client: TestClient) -> None:

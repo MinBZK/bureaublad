@@ -28,6 +28,7 @@ ALL_SERVICES = [
     "projects",
     "email",
     "dictaphone",
+    "contacts",
 ]
 
 

@@ -114,6 +114,11 @@ class Settings(BaseSettings):
     DICTAPHONE_TITLE: str = "Opnemen"
     DICTAPHONE_BETA: bool = True
 
+    CONTACTS_URL: str | None = None
+    CONTACTS_ICON: str = "contacts"
+    CONTACTS_TITLE: str = "Contacten"
+    CONTACTS_BETA: bool = False
+
     # La Suite Find (global search). Search is disabled unless FIND_URL and the
     # Menshen token-exchange credentials are all configured.
     FIND_URL: str | None = None
@@ -235,6 +240,11 @@ class Settings(BaseSettings):
     @property
     def matrix_enabled(self) -> bool:
         return self.MATRIX_URL is not None
+
+    @computed_field
+    @property
+    def contacts_enabled(self) -> bool:
+        return self.CONTACTS_URL is not None
 
     @computed_field
     @property
