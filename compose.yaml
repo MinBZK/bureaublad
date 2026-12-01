@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.7.16
+    image: traefik:v3.8.0
     command:
       - "--api.dashboard=false"
       - "--api.insecure=true"
@@ -66,7 +66,7 @@ services:
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1-2
+    image: quay.io/keycloak/keycloak:26.8.2-3
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
@@ -92,7 +92,7 @@ services:
       - "traefik.http.routers.keycloak.entrypoints=web"
 
   postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     environment:
       - POSTGRES_USER=admin
       - POSTGRES_PASSWORD=admin
@@ -108,7 +108,7 @@ services:
     networks:
       - proxy
   redis:
-    image: redis:8.10.3
+    image: redis:8.12.0
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
