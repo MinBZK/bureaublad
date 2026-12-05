@@ -136,3 +136,21 @@ def test_config_returns_custom_branding(authenticated_client: TestClient) -> Non
     data = response.json()
     assert data["app_title"] == "Acme Werkplek"
     assert data["app_logo"] == "https://example.com/logo.svg"
+
+
+@patch("app.routes.config.settings.REDIRECT_TO_ACCOUNT_PAGE", "")
+@patch("app.routes.config.settings.OIDC_ISSUER", "https://id.example.com/realms/test/")
+def test_config_account_page_defaults_to_keycloak_account_console(authenticated_client: TestClient) -> None:
+    """Test account page falls back to the Keycloak account console of the OIDC issuer."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+    assert response.json()["redirect_to_account_page"] == "https://id.example.com/realms/test/account"
+
+
+@patch("app.routes.config.settings.REDIRECT_TO_ACCOUNT_PAGE", "https://account.example.com")
+@patch("app.routes.config.settings.OIDC_ISSUER", "https://id.example.com/realms/test")
+def test_config_account_page_uses_explicit_setting(authenticated_client: TestClient) -> None:
+    """Test REDIRECT_TO_ACCOUNT_PAGE takes precedence over the OIDC issuer default."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+    assert response.json()["redirect_to_account_page"] == "https://account.example.com"

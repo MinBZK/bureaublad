@@ -62,7 +62,7 @@ async def get_config(current_user: Annotated[User, Depends(get_current_user)]) -
         applications=applications,
         theme_css=settings.THEME_CSS_URL,
         helpdesk_url=settings.HELPDESK_URL,
-        redirect_to_account_page=settings.REDIRECT_TO_ACCOUNT_PAGE,
+        redirect_to_account_page=settings.account_page_url,
         silent_login=True,  # Backend handles authentication
         is_admin=is_admin,
         search_enabled=settings.search_enabled,
