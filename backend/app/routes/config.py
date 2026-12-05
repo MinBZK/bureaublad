@@ -22,13 +22,13 @@ ALL_SERVICES = [
     "task",
     "meet",
     "ocs",
-    "grist",
     "conversation",
     "matrix",
     "projects",
     "email",
     "dictaphone",
     "contacts",
+    "wiki",
 ]
 
 
@@ -66,4 +66,6 @@ async def get_config(current_user: Annotated[User, Depends(get_current_user)]) -
         silent_login=True,  # Backend handles authentication
         is_admin=is_admin,
         search_enabled=settings.search_enabled,
+        app_title=settings.APP_TITLE,
+        app_logo=settings.APP_LOGO_URL,
     )

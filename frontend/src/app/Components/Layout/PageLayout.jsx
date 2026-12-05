@@ -21,6 +21,8 @@ function AuthenticatedLayout({ appConfig, children }) {
         redirectUrl={appConfig?.redirect_to_account_page}
         isAdmin={appConfig?.is_admin}
         searchEnabled={appConfig?.search_enabled}
+        appTitle={appConfig?.app_title}
+        appLogo={appConfig?.app_logo}
         serviceTitles={Object.fromEntries(
           (appConfig?.applications ?? []).map((app) => [
             app.id,

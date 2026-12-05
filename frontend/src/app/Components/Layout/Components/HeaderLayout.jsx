@@ -26,6 +26,8 @@ function HeaderLayout({
   isAdmin = false,
   searchEnabled = false,
   serviceTitles = {},
+  appTitle = "",
+  appLogo = "",
 }) {
   const pathname = usePathname();
   const tHome = useTranslations("HomePage");
@@ -81,10 +83,22 @@ function HeaderLayout({
         }
       >
         <Link className="rh-logo" href="/">
-          <span className="rh-logo-mark" aria-hidden="true">
-            MB
-          </span>
-          <span className="rh-logo-text">{tHome("title")}</span>
+          {appLogo ? (
+            // Runtime-configured external URL; next/image cannot optimize it
+            // in a static export.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="rh-logo-image"
+              src={appLogo}
+              alt=""
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="rh-logo-mark" aria-hidden="true">
+              MB
+            </span>
+          )}
+          <span className="rh-logo-text">{appTitle || tHome("title")}</span>
         </Link>
 
         {isAuthenticated && (

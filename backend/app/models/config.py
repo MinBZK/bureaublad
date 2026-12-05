@@ -32,3 +32,5 @@ class ConfigResponse(BaseModel):
     silent_login: bool = False
     is_admin: bool = False
     search_enabled: bool = False
+    app_title: str = "Mijn Bureau"
+    app_logo: str = ""

@@ -49,6 +49,13 @@ export function AppProvider({ children }) {
     fetchConfig();
   }, [fetchConfig]);
 
+  useEffect(() => {
+    // Reflect the configured branding in the browser tab title.
+    if (appConfig?.app_title) {
+      document.title = appConfig.app_title;
+    }
+  }, [appConfig]);
+
   return (
     <StartLoading loading={loading}>
       <AppContext.Provider value={{ appConfig, error, retryConfig }}>

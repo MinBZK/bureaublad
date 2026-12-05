@@ -119,6 +119,11 @@ class Settings(BaseSettings):
     CONTACTS_TITLE: str = "Contacten"
     CONTACTS_BETA: bool = False
 
+    WIKI_URL: str | None = None
+    WIKI_ICON: str = "menu_book"
+    WIKI_TITLE: str = "Wiki"
+    WIKI_BETA: bool = False
+
     # La Suite Find (global search). Search is disabled unless FIND_URL and the
     # Menshen token-exchange credentials are all configured.
     FIND_URL: str | None = None
@@ -133,6 +138,10 @@ class Settings(BaseSettings):
     THEME_CSS_URL: str = ""
     HELPDESK_URL: str = ""
     REDIRECT_TO_ACCOUNT_PAGE: str = ""
+
+    # Branding
+    APP_TITLE: str = "Mijn Bureau"
+    APP_LOGO_URL: str = ""  # URL to a custom header logo image; empty keeps the default monogram
 
     CORS_ALLOW_ORIGINS: Annotated[list[AnyUrl], BeforeValidator(parse_string_or_list)] = []
     CORS_ALLOW_CREDENTIALS: bool = False

@@ -99,3 +99,40 @@ def test_config_marks_beta_applications(authenticated_client: TestClient) -> Non
 
     assert docs is not None
     assert docs["beta"] is True
+
+
+@patch("app.routes.config.settings.WIKI_URL", "https://wiki.example.com")
+@patch("app.routes.config.settings.WIKI_TITLE", "Wiki")
+def test_config_includes_wiki_when_configured(authenticated_client: TestClient) -> None:
+    """Test wiki app is returned when configured."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+
+    data = response.json()
+    wiki = next((app for app in data["applications"] if app["id"] == "wiki"), None)
+
+    assert wiki is not None
+    assert wiki["url"] == "https://wiki.example.com"
+    assert wiki["title"] == "Wiki"
+
+
+def test_config_returns_default_branding(authenticated_client: TestClient) -> None:
+    """Test branding defaults to Mijn Bureau with the monogram logo."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert data["app_title"] == "Mijn Bureau"
+    assert data["app_logo"] == ""
+
+
+@patch("app.routes.config.settings.APP_TITLE", "Acme Werkplek")
+@patch("app.routes.config.settings.APP_LOGO_URL", "https://example.com/logo.svg")
+def test_config_returns_custom_branding(authenticated_client: TestClient) -> None:
+    """Test custom branding is returned when configured."""
+    response = authenticated_client.get("/api/v1/config")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert data["app_title"] == "Acme Werkplek"
+    assert data["app_logo"] == "https://example.com/logo.svg"

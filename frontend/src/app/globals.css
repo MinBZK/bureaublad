@@ -272,6 +272,13 @@ a:hover {
   letter-spacing: 0.04em;
 }
 
+.rh-logo-image {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
 .rh-logo-text {
   font-size: 1.25rem;
   font-weight: 700;

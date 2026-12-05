@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
   AudioOutlined,
+  BookOutlined,
   CalendarOutlined,
   CheckSquareOutlined,
   CloudOutlined,
@@ -11,7 +12,6 @@ import {
   MailOutlined,
   MessageOutlined,
   ProjectOutlined,
-  TableOutlined,
   VideoCameraOutlined,
 } from "@ant-design/icons";
 
@@ -23,12 +23,12 @@ const APP_ICONS = {
   dictaphone: AudioOutlined,
   drive: CloudOutlined,
   email: MailOutlined,
-  grist: TableOutlined,
   matrix: CommentOutlined,
   meet: VideoCameraOutlined,
   ocs: FolderOpenOutlined,
   projects: ProjectOutlined,
   task: CheckSquareOutlined,
+  wiki: BookOutlined,
 };
 
 export const appIcon = (app) => APP_ICONS[app?.id] || AppstoreOutlined;

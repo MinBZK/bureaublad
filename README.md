@@ -82,7 +82,6 @@ Once started, you can access the following services:
 | **User Account**       | <http://keycloak.localhost/realms/mijnbureau/account/> | User account management         |
 | **Docs mocks**         | <http://docs.localhost/mockserver/dashboard>           | docs mocks                      |
 | **Drive mocks**        | <http://drive.localhost/mockserver/dashboard>          | drive mocks                     |
-| **Grist mocks**        | <http://grist.localhost/mockserver/dashboard>          | grist mocks                     |
 | **Meet mocks**         | <http://meet.localhost/mockserver/dashboard>           | meet mocks                      |
 | **Nextcloud mocks**    | <http://nextcloud.localhost/mockserver/dashboard>      | nextcloud mocks                 |
 | **Conversation mocks** | <http://conversation.localhost/mockserver/dashboard>   | conversation mocks              |
