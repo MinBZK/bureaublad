@@ -264,6 +264,19 @@ class Settings(BaseSettings):
 
     @computed_field
     @property
+    def account_page_url(self) -> str:
+        """URL for the "My account" link.
+
+        Uses REDIRECT_TO_ACCOUNT_PAGE when set, otherwise the Keycloak account console of the OIDC issuer.
+        """
+        if self.REDIRECT_TO_ACCOUNT_PAGE:
+            return self.REDIRECT_TO_ACCOUNT_PAGE
+        if self.OIDC_ISSUER:
+            return f"{self.OIDC_ISSUER.rstrip('/')}/account"
+        return ""
+
+    @computed_field
+    @property
     def search_enabled(self) -> bool:
         """Global search via La Suite Find is enabled when Find and Menshen are configured."""
         return bool(
