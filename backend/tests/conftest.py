@@ -46,6 +46,30 @@ def fresh_client() -> Generator[TestClient]:
 
 
 @pytest.fixture
+def fake_redis() -> AsyncMock:
+    """Create an in-memory Redis double exposing the ``store`` and ``ttls`` dicts."""
+    fake = AsyncMock()
+    fake.store = {}
+    fake.ttls = {}
+
+    async def _get(key: str) -> str | None:
+        return fake.store.get(key)
+
+    async def _set(key: str, value: str, ex: int | None = None) -> None:
+        fake.store[key] = value
+        fake.ttls[key] = ex
+
+    async def _delete(key: str) -> None:
+        fake.store.pop(key, None)
+        fake.ttls.pop(key, None)
+
+    fake.get.side_effect = _get
+    fake.set.side_effect = _set
+    fake.delete.side_effect = _delete
+    return fake
+
+
+@pytest.fixture
 def mock_auth_state() -> AuthState:
     return AuthState(
         sub="test-user-123",

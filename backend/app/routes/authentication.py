@@ -1,5 +1,6 @@
 import logging
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
@@ -64,6 +65,8 @@ async def callback(request: Request) -> RedirectResponse:
         await session.set_auth(request, auth)  # type: ignore[reportUnknownArgumentType]
 
         redirect_to = request.session.pop("redirect_to", "/")
+        if not isinstance(redirect_to, str) or not _is_safe_redirect(redirect_to):
+            redirect_to = "/"
         request.session.pop("silent_auth", None)
         logger.info(f"User {auth.sub} authenticated successfully")  # type: ignore[reportUnknownMemberType]
         return RedirectResponse(url=redirect_to, status_code=302)
@@ -73,6 +76,8 @@ async def callback(request: Request) -> RedirectResponse:
         # Clear any partial session state
         was_silent = request.session.pop("silent_auth", False)
         redirect_to = request.session.pop("redirect_to", "/")
+        if not isinstance(redirect_to, str) or not _is_safe_redirect(redirect_to):
+            redirect_to = "/"
         if was_silent:
             # A silent SSO failure is expected when the user has no IdP
             # session; redirect without an error so the welcome page shows
@@ -118,14 +123,23 @@ async def logout(request: Request) -> RedirectResponse:
 
 
 def _is_safe_redirect(url: str) -> bool:
-    """Validate that redirect URL is safe (relative or https)."""
-    if not url:
+    """Validate that redirect URL is a safe relative path or matches the configured portal origin."""
+    if not url or "\\" in url or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
         return False
 
-    # Allow relative URLs (start with /) and HTTPS URLs.
-    # Block absolute and protocol-relative URLs.
-    # TODO: Add domain whitelist validation for absolute URLs.
-    return url.startswith("https://") or (url.startswith("/") and not url.startswith("//"))
+    parsed = urlsplit(url)
+    if not parsed.scheme and not parsed.netloc:
+        return parsed.path.startswith("/") and not parsed.path.startswith("//")
+
+    configured = urlsplit(settings.OIDC_POST_LOGIN_REDIRECT_URI)
+    return bool(
+        configured.scheme == "https"
+        and configured.netloc
+        and parsed.scheme == "https"
+        and parsed.netloc.lower() == configured.netloc.lower()
+        and not parsed.username
+        and not parsed.password
+    )
 
 
 def _build_logout_url() -> str:

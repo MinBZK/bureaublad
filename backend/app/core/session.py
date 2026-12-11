@@ -5,10 +5,11 @@ Flow control (redirects, etc.) remains in routes.
 """
 
 import json
-import uuid
+import secrets
 
 from fastapi import Request
 
+from app.core.config import settings
 from app.core.redis import get_redis_client
 from app.exceptions import CredentialError
 from app.models.user import AuthState
@@ -33,18 +34,25 @@ async def get_auth(request: Request) -> AuthState | None:
 
     if data_dict:
         return AuthState.model_validate(data_dict)
+    request.session.pop("session_id", None)
     return None
 
 
-async def set_auth(request: Request, auth: AuthState) -> str:
-    """Set auth in session."""
+async def set_auth(request: Request, auth: AuthState, *, rotate: bool = True) -> str:
+    """Set auth in session, rotating session_id on login by default."""
 
-    key = request.session["session_id"] if "session_id" in request.session else str(uuid.uuid4())
+    redis_client = get_redis_client()
+    if rotate:
+        old_session_id = request.session.pop("session_id", None)
+        if old_session_id:
+            await redis_client.delete(f"auth:{old_session_id}")
+        key = secrets.token_urlsafe(32)
+    else:
+        key = request.session["session_id"] if "session_id" in request.session else secrets.token_urlsafe(32)
 
     payload = auth.model_dump()
 
-    redis_client = get_redis_client()
-    await redis_client.set(f"auth:{key}", json.dumps(payload))
+    await redis_client.set(f"auth:{key}", json.dumps(payload), ex=settings.SESSION_MAX_AGE)
     request.session["session_id"] = key
     return key
 
@@ -80,4 +88,4 @@ async def update_tokens(
     if refresh_token:
         auth.refresh_token = refresh_token
 
-    await set_auth(request, auth)
+    await set_auth(request, auth, rotate=False)
