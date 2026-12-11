@@ -192,10 +192,9 @@ class Settings(BaseSettings):
             if not hasattr(self, "_debug_set"):
                 self.DEBUG = True  # pyright: ignore[reportConstantRedefinition]
 
-        elif self.ENVIRONMENT == "prod":
+        elif self.ENVIRONMENT == "prod" and not hasattr(self, "_debug_set"):
             # Production environment defaults - ensure security
-            if not hasattr(self, "_debug_set"):
-                self.DEBUG = False  # pyright: ignore[reportConstantRedefinition]
+            self.DEBUG = False  # pyright: ignore[reportConstantRedefinition]
 
     @classmethod
     def for_testing(cls, **overrides: Any) -> "Settings":  # noqa: ANN401
